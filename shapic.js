@@ -1,3 +1,13 @@
+// Serialization helpers
+
+Color.prototype.toJson = function() {
+    return [this.r, this.g, this.b, this.a]
+};
+
+Color.fromJson = function(obj) {
+    return new Color(...obj);
+}
+
 // ShapicMorph ///////////////////////////////////////////////////
 // ShapicMorph inherits from Morph:
 
@@ -35,9 +45,13 @@ class ShapicMorph extends Morph {
             );
         }, "change background color of this project...");
 
-
         menu.addLine();
 
+        menu.addItem("export...", "export", "export this project to a file")
+        menu.addItem("import...", "import", "import a project from a file.");
+
+        menu.addLine();
+        
         if (!world.isDevMode) {
             menu.addItem("switch to dev mode", () => world.isDevMode = true,
                 "switches to morphic dev mode, for debugging", new Color(200, 0, 0));
@@ -59,9 +73,84 @@ class ShapicMorph extends Morph {
 Made using Morphic
 By codingisfun2831t`);
     }
+
+
+    // ShapicMorph saving/loading:
+
+    toJson() {
+        return {
+            background: this.color?.toJson?.() ?? null
+        };
+    }
+
+    loadFromJson(obj = {}) {
+        if (obj.background) {
+            this.setColor(Color.fromJson(obj.background));
+        }
+    }
+
+    serialize() {
+        return JSON.stringify(this.toJson());
+    }
+
+    deserialize(json) {
+        this.loadFromJson(JSON.parse(json));
+    }
+
+    export() {
+        const json = this.serialize();
+        const blob = new Blob([json], {
+            type: "application/json"
+        });
+
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "project.json";
+
+        document.body.appendChild(a);
+        a.click();
+
+        document.body.removeChild(a);
+
+        URL.revokeObjectURL(url);
+    }
+
+    import() {
+        const input = document.createElement("input");
+
+        input.type = "file";
+        input.accept = ".json,application/json";
+
+        input.addEventListener("change", async () => {
+            const file = input.files[0];
+            if (!file) return;
+
+            try {
+                const text = await file.text();
+                this.deserialize(text);
+
+                this.inform("JSON loaded");
+            } catch (err) {
+                this.inform("Failed to load JSON:\n" + err);
+            }
+        });
+
+        input.click();
+    }
+
+    droppedText(text, name, type) {
+        if (type != "application/json") {
+            this.inform("Invalid dropped data");
+        }
+
+        try {
+            this.deserialize(text);
+
+            this.inform(name.split(".")[0] + " loaded");
+        } catch (e) {
+            this.inform("Failed to load:\n" + e);
+        }
+    }
 }
-
-
-
-
-
