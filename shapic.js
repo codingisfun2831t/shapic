@@ -26,6 +26,18 @@ class ShapicMorph extends Morph {
         let menu = new MenuMorph(this, "Shapic");
         let world = this.world();
 
+        menu.addItem("background color...", () => {
+            this.pickColor(
+                menu.title + localize('\ncolor:'),
+                this.setColor,
+                this,
+                this.color
+            );
+        }, "change background color of this project...");
+
+
+        menu.addLine();
+
         if (!world.isDevMode) {
             menu.addItem("switch to dev mode", () => world.isDevMode = true,
                 "switches to morphic dev mode, for debugging", new Color(200, 0, 0));
