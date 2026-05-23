@@ -24,13 +24,13 @@ class ShapicMorph extends Morph {
     // ShapicMorph menu:
     userMenu() {
         let menu = new MenuMorph(this, "Shapic");
-        let world = this.world;
+        let world = this.world();
 
         if (!world.isDevMode) {
             menu.addItem("switch to dev mode", () => world.isDevMode = true,
                 "switches to morphic dev mode, for debugging", new Color(200, 0, 0));
         } else if (world.isDevMode) {
-            menu.addItem("switch to user mode", () => world.isDevMode = true,
+            menu.addItem("switch to user mode", () => world.isDevMode = false,
                 "switches back to normal morphic", new Color(0, 200, 0));
         }
 
